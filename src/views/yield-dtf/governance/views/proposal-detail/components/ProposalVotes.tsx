@@ -2,11 +2,11 @@ import { Trans } from '@lingui/react/macro'
 import AddressHovercard from '@/components/governance/address-hovercard'
 import BlockiesAvatar from '@/components/utils/blockies-avatar'
 import GoTo from '@/components/ui/go-to'
-import { useEnsAddresses } from 'hooks/useEnsAddresses'
+import EnsName from '@/components/utils/ens-name'
 import { atom, useAtomValue } from 'jotai'
 import { useState } from 'react'
 import { chainIdAtom } from 'state/atoms'
-import { formatCurrency, shortenAddress } from 'utils'
+import { formatCurrency } from 'utils'
 import { ExplorerDataType, getExplorerLink } from 'utils/getExplorerLink'
 import { proposalDetailAtom } from '../atom'
 import { cn } from '@/lib/utils'
@@ -50,9 +50,6 @@ const ProposalVotes = () => {
   const currentVotes =
     votes[current]?.sort((a, b) => +b.weight - +a.weight) || []
 
-  const addresses = currentVotes.map((vote: Vote) => vote.voter)
-  const ensRes: string[] = useEnsAddresses(addresses)
-
   return (
     <div className="bg-background rounded-3xl p-2 mt-2">
       <div className="flex items-center mb-2">
@@ -95,14 +92,14 @@ const ProposalVotes = () => {
 
       <div className="bg-card rounded-2xl overflow-hidden shadow-sm border border-secondary py-2">
         <div className="max-h-[420px] overflow-auto">
-          {currentVotes.map((vote, index) => (
+          {currentVotes.map((vote) => (
             <div
               className="flex items-center gap-2 py-2 px-4"
               key={vote.voter}
             >
               <BlockiesAvatar address={vote.voter} />
               <AddressHovercard address={vote.voter} surface="votes" dtfType="yield">
-                {!!ensRes[index] ? ensRes[index] : shortenAddress(vote.voter)}
+                <EnsName address={vote.voter} />
               </AddressHovercard>
               <GoTo
                 href={getExplorerLink(

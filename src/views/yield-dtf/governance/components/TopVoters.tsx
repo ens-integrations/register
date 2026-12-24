@@ -4,16 +4,16 @@ import AddressHovercard, {
   AddressHovercardGroup,
 } from '@/components/governance/address-hovercard'
 import GoTo from '@/components/ui/go-to'
+import EnsName from '@/components/utils/ens-name'
 import EmptyBoxIcon from 'components/icons/EmptyBoxIcon'
 import { Table } from '@/components/ui/legacy-table'
 import { gql } from 'graphql-request'
-import { useEnsAddresses } from 'hooks/useEnsAddresses'
 import useQuery from 'hooks/use-query'
 import useRToken from 'hooks/useRToken'
 import { useAtomValue } from 'jotai'
 import { useMemo } from 'react'
 import { chainIdAtom } from 'state/atoms'
-import { formatCurrencyCell, shortenAddress } from 'utils'
+import { formatCurrencyCell } from 'utils'
 import { ExplorerDataType, getExplorerLink } from 'utils/getExplorerLink'
 import { formatEther } from 'viem'
 
@@ -47,7 +47,6 @@ interface Voter {
   governance: {
     totalTokenSupply: bigint
   }
-  displayAddress: string
 }
 
 const useVoters = () => {
@@ -56,25 +55,14 @@ const useVoters = () => {
     id: rToken?.address.toLowerCase(),
   })
 
-  const addresses = data?.delegates?.map((delegate: Voter) => delegate.address)
-  const ensRes: string[] = useEnsAddresses(addresses || [])
-
-  return useMemo(() => {
-    const delegatesWithEns = data?.delegates?.map(
-      (delegate: Voter, idx: number) => {
-        const ens = ensRes[idx]
-        return {
-          ...delegate,
-          displayAddress: !!ens ? ens : shortenAddress(delegate.address),
-        }
-      }
-    )
-    return {
-      data: (delegatesWithEns ?? []) as Voter[],
+  return useMemo(
+    () => ({
+      data: (data?.delegates ?? []) as Voter[],
       error: !!error,
       loading: !data?.delegates && !error,
-    }
-  }, [JSON.stringify(data), ensRes])
+    }),
+    [JSON.stringify(data)]
+  )
 }
 
 interface TopVotersProps {
@@ -92,11 +80,11 @@ const TopVoters = ({ className }: TopVotersProps) => {
       columnHelper.accessor('address', {
         header: t`Address`,
         cell: (data) => {
-          const { displayAddress, address } = data.row.original
+          const { address } = data.row.original
           return (
             <div className="flex items-center">
               <AddressHovercard address={address} surface="delegates" dtfType="yield">
-                {displayAddress}
+                <EnsName address={address} />
               </AddressHovercard>
               <GoTo
                 href={getExplorerLink(
