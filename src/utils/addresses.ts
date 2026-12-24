@@ -1,6 +1,6 @@
 import { AddressMap } from 'types'
 import { ChainId } from 'utils/chains'
-import { Address, zeroAddress } from 'viem'
+import { Address } from 'viem'
 import { INDEX_DTF_V6_DEPLOYER_ADDRESS } from '@reserve-protocol/react-sdk'
 import { ink } from 'wagmi/chains'
 
@@ -114,16 +114,6 @@ export const CMC20_ADDRESS: AddressMap = {
 export const LCAP_ADDRESS: AddressMap = {
   [ChainId.Base]: '0x4dA9A0f397dB1397902070f93a4D6ddBC0E0E6e8',
   [ink.id]: '0xe8245188Db1EfC91aef32e7aA4cf346b9A5830Cf',
-}
-
-/**
- * Other contract addresses
- */
-export const ENS_ADDRESS: AddressMap = {
-  [ChainId.Mainnet]: '0x3671aE578E63FdF66ad4F3E12CC0c0d71Ac7510C',
-  [ChainId.Base]: zeroAddress, // TODO: Pending
-  [ChainId.Arbitrum]: zeroAddress, // TODO: Pending
-  [ChainId.BSC]: zeroAddress, // TODO: Pending
 }
 
 /**
